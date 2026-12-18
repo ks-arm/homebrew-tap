@@ -1,0 +1,52 @@
+name: Bump cask
+
+# Polls ks-arm/ks-cache-cleaner for a new release; no extra token needed.
+# GitHub pauses schedules after 60 days without repo activity: re-enable in the
+# Actions tab or run this workflow by hand (Run workflow).
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bump-cask
+  cancel-in-progress: false
+
+jobs:
+  bump:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Update version and sha256
+        id: bump
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: echo "version=$(.github/bump.sh)" >> "$GITHUB_OUTPUT"
+
+      - name: Commit locally
+        if: steps.bump.outputs.version != ''
+        env: { V: "${{ steps.bump.outputs.version }}" }
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "ks-cache-cleaner $V"
+
+      - name: Style and audit
+        if: steps.bump.outputs.version != ''
+        run: |
+          brew tap ks-arm/tap "$GITHUB_WORKSPACE"
+          brew trust --tap ks-arm/tap
+          brew style --cask ks-arm/tap/ks-cache-cleaner
+          brew audit --cask --strict --online ks-arm/tap/ks-cache-cleaner
+
+      - name: Push and verify
+        if: steps.bump.outputs.version != ''
+        env: { V: "${{ steps.bump.outputs.version }}", GH_TOKEN: "${{ github.token }}" }
+        run: |
+          git push origin HEAD:main
+          gh api "repos/${GITHUB_REPOSITORY}/contents/Casks/ks-cache-cleaner.rb?ref=main" --jq .content \
+            | base64 -d | grep -q "version \"$V\""
+          echo "Cask on main is now $V"
