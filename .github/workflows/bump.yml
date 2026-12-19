@@ -36,6 +36,7 @@ jobs:
 
       - name: Style and audit
         if: steps.bump.outputs.version != ''
+        env: { HOMEBREW_GITHUB_API_TOKEN: "${{ github.token }}" }
         run: |
           brew tap ks-arm/tap "$GITHUB_WORKSPACE"
           brew trust --tap ks-arm/tap
