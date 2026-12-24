@@ -1,6 +1,6 @@
 cask "ks-cache-cleaner" do
-  version "1.5.1"
-  sha256 "dd8ae0fda24c1f11209661ff1ba8a7a05bc2e57c2b314c6bce2290b2c18e8485"
+  version "1.6"
+  sha256 "be0c471f3c68fe1de74d439c336c6619b46770aff5e3730522223f772d9335e9"
 
   url "https://github.com/ks-arm/ks-cache-cleaner/releases/download/v#{version}/KS-Cache-Cleaner-#{version}.dmg"
   name "KS Cache Cleaner"
